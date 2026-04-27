@@ -1,118 +1,120 @@
-<div align="center">
+# NINA - Voice AI Agent SDK
 
-# 🎙️ NINA — Voice AI Agent SDK
+NINA is a voice-driven web automation and navigation agent with:
+- a FastAPI backend in `backend/`
+- a React + Vite frontend in `frontend/`
+- static docs console in `docs/`
 
-**Drop one script tag. Any website gets a voice-driven AI agent.**
+This README is aligned to the current repo structure and code paths.
 
-[![Python](https://img.shields.io/badge/Python-FastAPI-00ff88?style=flat-square&logo=python&logoColor=white&color=0a0a0a&labelColor=00ff88)](https://fastapi.tiangolo.com)
-[![TypeScript](https://img.shields.io/badge/SDK-TypeScript-3178C6?style=flat-square&logo=typescript)](https://typescriptlang.org)
-[![Groq](https://img.shields.io/badge/LLM-Groq%2FLlama%203.1-ff6b35?style=flat-square)](https://groq.com)
-[![Supabase](https://img.shields.io/badge/DB-Supabase-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com)
-[![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?style=flat-square&logo=docker)](https://docker.com)
+## Project Structure
 
-</div>
-
----
-
-## What is NINA?
-
-NINA (Natural Interaction Navigation Agent) is a plug-and-play voice AI agent SDK. Website owners add a single `<script>` tag — their users can then navigate, search, fill forms, and click buttons using natural language voice commands.
-
-```html
-<!-- That's all it takes to add NINA to any website -->
-<script src="https://nina-sdk.vercel.app/nina.js" data-key="YOUR_API_KEY"></script>
+```text
+nina/
+|- backend/      # FastAPI API, orchestration, data + LLM integration
+|- frontend/     # React dev UI for testing flows locally
+|- docs/         # static pages mounted by backend at /console
+`- README.md
 ```
-
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         NINA Pipeline                           │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  🎤 Voice Input                                                 │
-│       ↓                                                         │
-│  📝 Web Speech API → STT Transcript                             │
-│       ↓                                                         │
-│  🧠 Intent Parser → Query Normalizer                            │
-│       ↓                                                         │
-│  ⚡ Path Router                                                  │
-│    ├── Fast Path  (SequenceMatcher ≥ 0.82) → ~5ms              │
-│    │   └── Direct DOM action (60% of queries)                   │
-│    └── LLM Path   (Groq/Llama 3.1) → Semantic reasoning        │
-│        └── Multi-step command handling                          │
-│             ↓                                                   │
-│  🎯 DOM Interaction Layer → Execute action                      │
-│       ↓                                                         │
-│  🔐 Auth Blocker Detected?                                      │
-│    ├── No  → Complete ✅                                         │
-│    └── Yes → Save command → Redirect → Auto-replay after login  │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Key Features
-
-**Dual-Path Inference**
-Fast deterministic path handles ~60% of queries in ~5ms. LLM path handles ambiguous, multi-step commands with full semantic reasoning.
-
-**Auth-Obstacle Recovery**
-When a voice command hits an auth barrier, NINA saves the command, redirects to login, and autonomously replays the original action after authentication. No re-prompting needed.
-
-**Multi-Tenant SaaS**
-SHA-256 API key hashing, Row Level Security via Supabase, real-time usage dashboard, per-tenant analytics.
-
-**Shadow DOM Isolation**
-NINA's UI components are fully isolated via Shadow DOM — zero CSS conflicts with any host website.
-
----
 
 ## Tech Stack
 
-| Layer | Technology |
-|:---|:---|
-| SDK | TypeScript, Shadow DOM, Web Speech API |
-| Backend | FastAPI, Python |
-| LLM | Groq API (Llama 3.1-70b-versatile) |
-| Intent matching | SequenceMatcher, semantic similarity |
-| Database | Supabase (PostgreSQL + Realtime) |
-| Auth | SHA-256 API key hashing, Row Level Security |
-| Deploy | Docker, Vercel |
+- Backend: Python, FastAPI, Uvicorn
+- Frontend: React, Vite, Axios
+- Data: Supabase
+- LLM providers in code:
+  - Gemini (`google-genai`) for intent parsing
+  - Ollama (`qwen2.5:7b`) for selected reasoning flows
+- Browser automation: Playwright (optional server-side mode)
 
----
+## Prerequisites
 
-## Getting Started
+- Python 3.10+
+- Node.js 18+
+- Ollama installed and running (for routes that use local model)
+  - `ollama pull qwen2.5:7b`
+  - keep Ollama daemon running (`ollama serve`)
+- Playwright browser binaries:
+  - `playwright install chromium`
+- Supabase project with schema applied from:
+  - `backend/supabase_schema.sql`
 
-```bash
-# Clone the backend
-git clone https://github.com/suryaraj05/nina
-cd nina
+## Environment Variables
 
-# Install dependencies
-pip install -r requirements.txt
+Set these before starting backend:
 
-# Set environment variables
-cp .env.example .env
-# Add your GROQ_API_KEY and SUPABASE credentials
+- `SUPABASE_URL` (required)
+- `SUPABASE_KEY` (required)
+- `GEMINI_API_KEY` (required for intent parsing)
+- `NINA_USE_PLAYWRIGHT` (optional, default `0`)
+  - `0`: client-only execution path
+  - `1`: enable server-side Playwright execution
 
-# Run
-docker-compose up
+Example (PowerShell):
+
+```powershell
+$env:SUPABASE_URL="https://your-project.supabase.co"
+$env:SUPABASE_KEY="your-supabase-key"
+$env:GEMINI_API_KEY="your-gemini-key"
+$env:NINA_USE_PLAYWRIGHT="0"
 ```
 
----
+## Run Locally
 
-## Status
+### 1) Start Backend
 
-🔨 **Active development** — Currently adding multi-language support (Hindi + Telugu) and n8n workflow integration.
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+playwright install chromium
+python start_server.py
+```
 
----
+Backend URLs:
+- API: `http://127.0.0.1:8000`
+- Swagger docs: `http://127.0.0.1:8000/docs`
+- Health: `http://127.0.0.1:8000/health`
+- Console (if `docs/` exists): `http://127.0.0.1:8000/console/`
 
-<div align="center">
+### 2) Start Frontend
 
-Built by **[Surya Raj Salve](https://linkedin.com/in/salve-surya-raj)** · [suryarajsalve@gmail.com](mailto:suryarajsalve@gmail.com)
+In a second terminal:
 
-</div>
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend default dev server: `http://localhost:5173`
+
+## Core API Endpoints
+
+- `POST /run`
+- `GET /health`
+- `POST /customers`
+- `GET /customers`
+- `GET /customers/{uid}`
+- `POST /customers/{uid}/upload-docs`
+- `POST /nfs/{uid}/upload`
+- `GET /nfs/{uid}/{domain}`
+
+## Notes
+
+- There is currently no `docker-compose.yml` in this repo.
+- There is no `.env.example` checked in currently; set environment variables manually.
+- `backend/README.md` provides backend-only setup details if needed.
+
+## Troubleshooting
+
+- `401 Invalid API key` on `/run`:
+  - create a customer + API key first and pass it in request payload.
+- Supabase errors:
+  - verify `SUPABASE_URL`, `SUPABASE_KEY`, and table schema are set correctly.
+- LLM errors:
+  - ensure `GEMINI_API_KEY` is set.
+  - ensure Ollama is running and model `qwen2.5:7b` is available.
+- Windows Playwright issues:
+  - use `python start_server.py` (already tuned for Windows event loop policy).
