@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+supabase
+python-dotenv
+google-genai
+pydantic
+httpx
+playwright
+python-multipart

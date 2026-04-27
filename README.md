@@ -1,0 +1,118 @@
+<div align="center">
+
+# 🎙️ NINA — Voice AI Agent SDK
+
+**Drop one script tag. Any website gets a voice-driven AI agent.**
+
+[![Python](https://img.shields.io/badge/Python-FastAPI-00ff88?style=flat-square&logo=python&logoColor=white&color=0a0a0a&labelColor=00ff88)](https://fastapi.tiangolo.com)
+[![TypeScript](https://img.shields.io/badge/SDK-TypeScript-3178C6?style=flat-square&logo=typescript)](https://typescriptlang.org)
+[![Groq](https://img.shields.io/badge/LLM-Groq%2FLlama%203.1-ff6b35?style=flat-square)](https://groq.com)
+[![Supabase](https://img.shields.io/badge/DB-Supabase-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com)
+[![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?style=flat-square&logo=docker)](https://docker.com)
+
+</div>
+
+---
+
+## What is NINA?
+
+NINA (Natural Interaction Navigation Agent) is a plug-and-play voice AI agent SDK. Website owners add a single `<script>` tag — their users can then navigate, search, fill forms, and click buttons using natural language voice commands.
+
+```html
+<!-- That's all it takes to add NINA to any website -->
+<script src="https://nina-sdk.vercel.app/nina.js" data-key="YOUR_API_KEY"></script>
+```
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         NINA Pipeline                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  🎤 Voice Input                                                 │
+│       ↓                                                         │
+│  📝 Web Speech API → STT Transcript                             │
+│       ↓                                                         │
+│  🧠 Intent Parser → Query Normalizer                            │
+│       ↓                                                         │
+│  ⚡ Path Router                                                  │
+│    ├── Fast Path  (SequenceMatcher ≥ 0.82) → ~5ms              │
+│    │   └── Direct DOM action (60% of queries)                   │
+│    └── LLM Path   (Groq/Llama 3.1) → Semantic reasoning        │
+│        └── Multi-step command handling                          │
+│             ↓                                                   │
+│  🎯 DOM Interaction Layer → Execute action                      │
+│       ↓                                                         │
+│  🔐 Auth Blocker Detected?                                      │
+│    ├── No  → Complete ✅                                         │
+│    └── Yes → Save command → Redirect → Auto-replay after login  │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Key Features
+
+**Dual-Path Inference**
+Fast deterministic path handles ~60% of queries in ~5ms. LLM path handles ambiguous, multi-step commands with full semantic reasoning.
+
+**Auth-Obstacle Recovery**
+When a voice command hits an auth barrier, NINA saves the command, redirects to login, and autonomously replays the original action after authentication. No re-prompting needed.
+
+**Multi-Tenant SaaS**
+SHA-256 API key hashing, Row Level Security via Supabase, real-time usage dashboard, per-tenant analytics.
+
+**Shadow DOM Isolation**
+NINA's UI components are fully isolated via Shadow DOM — zero CSS conflicts with any host website.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|:---|:---|
+| SDK | TypeScript, Shadow DOM, Web Speech API |
+| Backend | FastAPI, Python |
+| LLM | Groq API (Llama 3.1-70b-versatile) |
+| Intent matching | SequenceMatcher, semantic similarity |
+| Database | Supabase (PostgreSQL + Realtime) |
+| Auth | SHA-256 API key hashing, Row Level Security |
+| Deploy | Docker, Vercel |
+
+---
+
+## Getting Started
+
+```bash
+# Clone the backend
+git clone https://github.com/suryaraj05/nina
+cd nina
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Set environment variables
+cp .env.example .env
+# Add your GROQ_API_KEY and SUPABASE credentials
+
+# Run
+docker-compose up
+```
+
+---
+
+## Status
+
+🔨 **Active development** — Currently adding multi-language support (Hindi + Telugu) and n8n workflow integration.
+
+---
+
+<div align="center">
+
+Built by **[Surya Raj Salve](https://linkedin.com/in/salve-surya-raj)** · [suryarajsalve@gmail.com](mailto:suryarajsalve@gmail.com)
+
+</div>
